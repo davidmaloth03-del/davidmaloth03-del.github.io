@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>David Maloth | Software Engineer</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        /* --- RESET & VARIABLES --- */
+        :root {
+            /* Dark Mode (Default) */
+            --bg-body: #0f172a;
+            --bg-card: rgba(30, 41, 59, 0.7);
+            --accent: #38bdf8; /* Cyan Blue */
+            --accent-glow: rgba(56, 189, 248, 0.3);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: rgba(255, 255, 255, 0.1);
+            --nav-bg: rgba(15, 23, 42, 0.9);
+            --gradient-1: rgba(56, 189, 248, 0.1);
+            --gradient-2: rgba(139, 92, 246, 0.1);
+        }
+
+        /* Light Mode Override */
+        body.light-mode {
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --accent: #0284c7; /* Darker Blue for contrast */
+            --accent-glow: rgba(2, 132, 199, 0.2);
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --border: rgba(0, 0, 0, 0.1);
+            --nav-bg: rgba(255, 255, 255, 0.9);
+            --gradient-1: rgba(56, 189, 248, 0.05);
+            --gradient-2: rgba(139, 92, 246, 0.05);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; scroll-behavior: smooth; transition: background-color 0.3s, color 0.3s, border-color 0.3s; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+            background-image: radial-gradient(circle at 10% 20%, var(--gradient-1) 0%, transparent 20%),
+                              radial-gradient(circle at 90% 80%, var(--gradient-2) 0%, transparent 20%);
+        }
+
+        a { text-decoration: none; color: inherit; transition: 0.3s; }
+        ul { list-style: none; }
+        
+        /* --- UTILITIES --- */
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
+        .section-title { font-size: 2rem; margin-bottom: 3rem; position: relative; display: inline-block; font-weight: 700; color: var(--text-main); }
+        .section-title::after { content: ''; position: absolute; width: 60px; height: 4px; background: var(--accent); bottom: -10px; left: 0; border-radius: 2px; }
+        .highlight { color: var(--accent); font-family: 'Fira Code', monospace; }
+
+        /* --- NAVIGATION --- */
+        nav {
+            position: fixed; top: 0; width: 100%; z-index: 1000;
+            background: var(--nav-bg); backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+        }
+        .nav-content { display: flex; justify-content: space-between; align-items: center; height: 70px; }
+        .logo { font-size: 1.5rem; font-weight: 700; color: var(--text-main); letter-spacing: -0.5px; }
+        .logo span { color: var(--accent); }
+        
+        .nav-actions { display: flex; align-items: center; gap: 2rem; }
+        .nav-links { display: flex; gap: 1.5rem; }
+        .nav-links a { font-size: 0.9rem; font-weight: 500; color: var(--text-muted); position: relative; }
+        .nav-links a:hover, .nav-links a.active { color: var(--accent); }
+        .nav-links a::after {
+            content: ''; position: absolute; width: 0; height: 2px; bottom: -5px; left: 0;
+            background: var(--accent); transition: width 0.3s;
+        }
+        .nav-links a:hover::after { width: 100%; }
+
+        /* Theme Toggle */
+        #theme-toggle {
+            background: none; border: none; cursor: pointer; color: var(--text-muted); font-size: 1.2rem;
+            display: flex; align-items: center; justify-content: center;
+        }
+        #theme-toggle:hover { color: var(--accent); }
+
+        .menu-btn { display: none; font-size: 1.5rem; cursor: pointer; color: var(--text-main); }
+
+        /* --- HERO SECTION --- */
+        .hero { 
+            min-height: 100vh; 
+            display: flex; 
+            align-items: center; 
+            padding-top: 70px; 
+            position: relative; 
+        }
+        
+        .hero-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            gap: 2rem;
+        }
+
+        .hero-content { flex: 1; animation: fadeIn 1s ease-out; }
+        .hero h2 { font-family: 'Fira Code', monospace; color: var(--accent); font-size: 1.1rem; margin-bottom: 1rem; }
+        .hero h1 { font-size: 4rem; font-weight: 800; margin-bottom: 1rem; line-height: 1.1; color: var(--text-main); }
+        .hero p { font-size: 1.15rem; color: var(--text-muted); max-width: 600px; margin-bottom: 2.5rem; }
+        
+        .hero-image {
+            flex: 1; display: flex; justify-content: center; position: relative; animation: fadeIn 1.5s ease-out;
+        }
+        
+        .profile-img {
+            width: 350px; height: 350px; border-radius: 50%; object-fit: cover;
+            border: 4px solid var(--accent); box-shadow: 0 0 30px var(--accent-glow);
+            position: relative; z-index: 2; transition: transform 0.3s;
+        }
+        .profile-img:hover { transform: scale(1.02); box-shadow: 0 0 50px var(--accent-glow); }
+
+        .btn { display: inline-block; padding: 12px 28px; background: transparent; border: 1px solid var(--accent); color: var(--accent); border-radius: 4px; font-family: 'Fira Code', monospace; font-size: 0.9rem; transition: 0.3s; cursor: pointer; }
+        .btn:hover { background: var(--accent-glow); box-shadow: 0 0 15px var(--accent-glow); transform: translateY(-2px); }
+        .btn-fill { background: var(--accent); color: var(--bg-body); font-weight: 600; margin-right: 1rem; }
+        .btn-fill:hover { background: var(--accent); opacity: 0.9; color: var(--bg-body); }
+        body.light-mode .btn-fill { color: #fff; } /* Fix text color in light mode for filled button */
+
+        /* --- EXPERIENCE CARDS --- */
+        .timeline { position: relative; border-left: 2px solid var(--border); margin-left: 10px; padding-left: 40px; }
+        .timeline-item { margin-bottom: 3rem; position: relative; opacity: 0; transform: translateY(20px); transition: 0.6s; }
+        .timeline-item.visible { opacity: 1; transform: translateY(0); }
+        .timeline-dot { position: absolute; left: -46px; top: 5px; width: 14px; height: 14px; background: var(--accent); border-radius: 50%; box-shadow: 0 0 10px var(--accent); }
+        
+        .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 2rem; transition: 0.3s; position: relative; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .card:hover { transform: translateY(-5px); border-color: var(--accent); box-shadow: 0 10px 30px -10px var(--accent-glow); }
+        .role-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 1rem; flex-wrap: wrap; }
+        .role-title { font-size: 1.4rem; font-weight: 700; color: var(--text-main); }
+        .company { color: var(--accent); font-family: 'Fira Code', monospace; font-size: 1rem; }
+        .date { font-size: 0.9rem; color: var(--text-muted); font-family: 'Fira Code', monospace; }
+        .card ul { margin-left: 1rem; margin-top: 1rem; }
+        .card li { margin-bottom: 0.5rem; color: var(--text-muted); font-size: 0.95rem; list-style-type: none; position: relative; padding-left: 1.5rem; }
+        .card li::before { content: '▹'; color: var(--accent); position: absolute; left: 0; }
+
+        /* --- PROJECTS GRID --- */
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; }
+        .project-card { background: var(--bg-card); padding: 2rem; border-radius: 12px; border: 1px solid var(--border); transition: 0.3s; display: flex; flex-direction: column; height: 100%; opacity: 0; transform: translateY(20px); }
+        .project-card.visible { opacity: 1; transform: translateY(0); }
+        .project-card:hover { transform: translateY(-7px); border-color: var(--accent); }
+        
+        .folder-icon { font-size: 2.5rem; color: var(--accent); margin-bottom: 1.5rem; }
+        .project-title { font-size: 1.3rem; font-weight: 700; margin-bottom: 1rem; color: var(--text-main); }
+        .project-desc { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.5rem; flex-grow: 1; }
+        .tech-stack { display: flex; flex-wrap: wrap; gap: 10px; font-family: 'Fira Code', monospace; font-size: 0.8rem; color: var(--text-muted); }
+
+        .github-link {
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            transition: color 0.3s;
+        }
+        .github-link:hover {
+            color: var(--accent);
+        }
+
+        /* --- SKILLS --- */
+        .skills-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; }
+        .skill-category h3 { color: var(--accent); font-family: 'Fira Code', monospace; margin-bottom: 1rem; font-size: 1.1rem; }
+        .skill-tags { display: flex; flex-wrap: wrap; gap: 10px; }
+        .skill-tag { background: var(--bg-card); border: 1px solid var(--border); padding: 5px 12px; border-radius: 4px; color: var(--text-muted); font-size: 0.9rem; transition: 0.3s; }
+        .skill-tag:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+
+        /* --- COURSEWORK --- */
+        .course-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; }
+        .course-category { margin-bottom: 1rem; }
+        .course-category h4 { color: var(--text-main); margin-bottom: 0.5rem; font-size: 1.1rem; border-left: 3px solid var(--accent); padding-left: 10px; }
+        .course-category p { color: var(--text-muted); font-size: 0.95rem; line-height: 1.6; }
+
+        /* --- EXTRACURRICULAR --- */
+        .extra-item { margin-bottom: 1.5rem; border-bottom: 1px solid var(--border); padding-bottom: 1.5rem; }
+        .extra-item:last-child { border-bottom: none; }
+        .extra-title { color: var(--text-main); font-weight: 700; font-size: 1.1rem; margin-bottom: 0.5rem; }
+        .extra-desc { color: var(--text-muted); font-size: 0.95rem; }
+
+        /* --- CONTACT --- */
+        .contact-box { text-align: center; max-width: 600px; margin: 0 auto; padding: 4rem 2rem; }
+        .contact-box h2 { font-size: 2.5rem; margin-bottom: 1.5rem; color: var(--text-main); }
+        .contact-box p { color: var(--text-muted); margin-bottom: 2.5rem; font-size: 1.1rem; }
+
+        /* --- FOOTER --- */
+        footer { text-align: center; padding: 2rem; color: var(--text-muted); font-size: 0.9rem; font-family: 'Fira Code', monospace; margin-top: 4rem; }
+
+        /* --- ANIMATIONS --- */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* --- MEDIA QUERIES --- */
+        @media (max-width: 900px) {
+            .hero-container { flex-direction: column-reverse; text-align: center; justify-content: center; }
+            .hero h1 { font-size: 3rem; }
+            .hero p { margin: 0 auto 2rem auto; }
+            .profile-img { width: 250px; height: 250px; margin-bottom: 2rem; }
+            .hero-content { width: 100%; }
+        }
+
+        @media (max-width: 1024px) {
+            .nav-links { display: none; position: absolute; top: 70px; left: 0; width: 100%; background: var(--bg-body); flex-direction: column; padding: 2rem; border-bottom: 1px solid var(--border); }
+            .nav-links.active { display: flex; }
+            .menu-btn { display: block; margin-left: 1rem; }
+            .nav-actions { gap: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="container nav-content">
+            <a href="#" class="logo">David Maloth<span></span></a>
+            <div class="nav-actions">
+                <ul class="nav-links">
+                    <li><a href="#about">About</a></li>
+                    <li><a href="#experience">Experience</a></li>
+                    <li><a href="#projects">Work</a></li>
+                    <li><a href="#skills">Skills</a></li>
+                    <li><a href="#coursework">Coursework</a></li>
+                    <li><a href="#extracurricular">Extracurricular</a></li>
+                </ul>
+                <button id="theme-toggle" aria-label="Toggle Dark Mode"><i class="fas fa-moon"></i></button>
+                <div class="menu-btn"><i class="fas fa-bars"></i></div>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero container">
+        <div class="hero-container">
+            <div class="hero-content">
+                <h2>Hi, my name is</h2>
+                <h1>David Maloth.</h1>
+                <h1 style="color: var(--text-muted); font-size: 3rem; margin-top: -10px;">I engineer secure, high-performance systems.</h1>
+                <p>I am a technically driven Software Engineer from <span class="highlight">IIT Hyderabad</span> with expertise across backend systems, networking, and machine learning. I specialize in building secure, production-grade systems, focusing on scalable distributed architectures, network protocol optimization, and robust data engineering.</p>
+                <div style="margin-top: 2rem;">
+                    <a href="#projects" class="btn btn-fill">Check out my work!</a>
+                    <a href="https://github.com/davidmaloth03-del" target="_blank" class="btn">Github <i class="fab fa-github"></i></a>
+                </div>
+            </div>
+            
+            <div class="hero-image">
+                <img src="V.jpeg" alt="David Maloth" class="profile-img">
+            </div>
+        </div>
+    </section>
+
+    <section id="about" class="container" style="padding: 100px 0;">
+        <h2 class="section-title">About Me</h2>
+        <div style="max-width: 700px; color: var(--text-muted); font-size: 1.1rem;">
+            <p style="margin-bottom: 1rem;">
+                Technically driven Software Engineer from <strong>IIT Hyderabad</strong> with expertise across backend systems, networking, operating systems, and machine learning. 
+            </p>
+            <p style="margin-bottom: 1rem;">
+                Proficient in <strong>C, C++, and Python</strong>, with hands-on experience in Node.js and database technologies, I specialize in building secure, production-grade systems. At <strong>C-DOT</strong>, I enhance API reliability through structured validation, custom middleware, and automated testing. 
+            </p>
+            <p style="margin-bottom: 1rem;">
+                Previously, at <strong>KPIT</strong>, I developed a modular data quality and anomaly detection framework to ensure the integrity of high-scale production data pipelines. I am now seeking to leverage my background in low-level optimization and distributed systems to solve complex architectural challenges within a high-impact engineering team.
+            </p>
+        </div>
+    </section>
+
+    <section id="experience" class="container" style="padding: 100px 0;">
+        <h2 class="section-title">Where I've Worked</h2>
+        <div class="timeline">
+            
+            <div class="timeline-item observe-me">
+                <div class="timeline-dot"></div>
+                <div class="card">
+                    <div class="role-header">
+                        <span class="role-title">Software Engineer <span class="company">@ C-DOT</span></span>
+                        <span class="date">Aug 2025 - Present</span>
+                    </div>
+                    <ul>
+                        <li>Built backend request validation for REST APIs using Node.js & Express, validating IPv4/IPv6 socket addresses.</li>
+                        <li>Developed reusable middleware for input sanitization, blocking invalid payloads before DB interaction.</li>
+                        <li>Automated end-to-end workflow testing using Playwright, reducing regression defects by ~25%.</li>
+                        <li>Improved API reliability and security, minimizing unnecessary database calls by ~5%.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="timeline-item observe-me">
+                <div class="timeline-dot"></div>
+                <div class="card">
+                    <div class="role-header">
+                        <span class="role-title">SDE Intern <span class="company">@ KPIT</span></span>
+                        <span class="date">May 2024 - Jul 2024</span>
+                    </div>
+                    <ul>
+                        <li>Developed a Python-based Data Quality Toolkit to monitor production operations data reliability.</li>
+                        <li>Designed a rule-driven validation engine using modular design principles for configurable checks.</li>
+                        <li>Implemented real-time anomaly detection and automated scheduling for large datasets.</li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <section id="projects" class="container" style="padding: 100px 0;">
+        <h2 class="section-title">Some Things I've Built</h2>
+        <div class="grid">
+            
+             <div class="project-card observe-me">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <i class="far fa-folder folder-icon"></i>
+                    <a href="https://github.com/davidmaloth03-del" target="_blank" class="github-link"><i class="fab fa-github"></i></a>
+                </div>
+                <h3 class="project-title">Slow Learner with Class Alignment</h3>
+                <p class="project-desc">Implemented a novel machine learning approach focusing on "Slow Learning" techniques combined with Class Alignment strategies to improve model generalization and performance on imbalanced datasets.</p>
+                <div class="tech-stack">
+                    <span>Python</span>
+                    <span>Machine Learning</span>
+                    <span>Class Alignment</span>
+                </div>
+            </div>
+
+            <div class="project-card observe-me">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <i class="far fa-folder folder-icon"></i>
+                    <a href="https://github.com/davidmaloth03-del" target="_blank" class="github-link"><i class="fab fa-github"></i></a>
+                </div>
+                <h3 class="project-title">Adaptive Neural Style Transfer</h3>
+                <p class="project-desc">Integrated MAML with Neural Style Transfer to accelerate adaptation to unseen artistic styles. Reduced fine-tuning time by ~40% and enabled high-fidelity stylization with few-shot learning.</p>
+                <div class="tech-stack">
+                    <span>Python</span>
+                    <span>PyTorch</span>
+                    <span>Deep Learning</span>
+                </div>
+            </div>
+
+            <div class="project-card observe-me">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <i class="far fa-folder folder-icon"></i>
+                     <a href="https://github.com/davidmaloth03-del" target="_blank" class="github-link"><i class="fab fa-github"></i></a>
+                </div>
+                <h3 class="project-title">360° Video Streaming</h3>
+                <p class="project-desc">Engineered a viewport-adaptive streaming system using DASH over QUIC. Optimized bandwidth by transmitting only the visible 120° viewport, significantly reducing data overhead.</p>
+                <div class="tech-stack">
+                    <span>Python</span>
+                    <span>DASH</span>
+                    <span>QUIC</span>
+                    <span>Networking</span>
+                </div>
+            </div>
+
+            <div class="project-card observe-me">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <i class="far fa-folder folder-icon"></i>
+                     <a href="https://github.com/davidmaloth03-del" target="_blank" class="github-link"><i class="fab fa-github"></i></a>
+                </div>
+                <h3 class="project-title">Mutual Exclusion Algo</h3>
+                <p class="project-desc">Implemented low-level OS algorithms (TAS, CAS, bounded waiting) in C++ to demonstrate thread synchronization and safe critical section access.</p>
+                <div class="tech-stack">
+                    <span>C++</span>
+                    <span>OS</span>
+                    <span>Concurrency</span>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <section id="skills" class="container" style="padding: 100px 0;">
+        <h2 class="section-title">Technical Skills</h2>
+        <div class="skills-grid">
+            <div class="skill-category">
+                <h3>Programming Languages</h3>
+                <div class="skill-tags">
+                    <span class="skill-tag">C</span>
+                    <span class="skill-tag">C++</span>
+                    <span class="skill-tag">Python</span>
+                    <span class="skill-tag">JavaScript</span>
+                </div>
+            </div>
+            <div class="skill-category">
+                <h3>Web Technologies</h3>
+                <div class="skill-tags">
+                    <span class="skill-tag">HTML/CSS</span>
+                    <span class="skill-tag">Node.js</span>
+                    <span class="skill-tag">Express.js</span>
+                    <span class="skill-tag">Angular</span>
+                </div>
+            </div>
+            <div class="skill-category">
+                <h3>Databases</h3>
+                <div class="skill-tags">
+                    <span class="skill-tag">MySQL</span>
+                    <span class="skill-tag">PostgreSQL</span>
+                    <span class="skill-tag">MongoDB</span>
+                </div>
+            </div>
+            <div class="skill-category">
+                <h3>Libraries & Tools</h3>
+                <div class="skill-tags">
+                    <span class="skill-tag">NumPy</span>
+                    <span class="skill-tag">Pandas</span>
+                    <span class="skill-tag">PyTorch</span>
+                    <span class="skill-tag">TensorFlow</span>
+                    <span class="skill-tag">Git</span>
+                    <span class="skill-tag">Linux</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="coursework" class="container" style="padding: 100px 0;">
+        <h2 class="section-title">Relevant Coursework</h2>
+        <div class="course-list">
+            <div class="course-category">
+                <h4>Core Computer Science</h4>
+                <p>Data Structures, Algorithms, DBMS, Operating Systems, Computer Networks, Software Engineering, Compilers, Theory of Computation.</p>
+            </div>
+            <div class="course-category">
+                <h4>AI & Machine Learning</h4>
+                <p>Introduction to AI, Foundations of ML, Deep Learning (CNNs, RNNs, Transformers), Natural Language Processing (BERT, GPT), Media Content Analysis.</p>
+            </div>
+            <div class="course-category">
+                <h4>Mathematics</h4>
+                <p>Calculus, Discrete Mathematics, Probability & Random Variables, Linear Algebra, Statistics.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="extracurricular" class="container" style="padding: 100px 0;">
+        <h2 class="section-title">Extracurricular</h2>
+        <div style="max-width: 800px;">
+            <div class="extra-item">
+                <h3 class="extra-title">Captain, IIT Hyderabad Cricket Team (2024-2025)</h3>
+                <p class="extra-desc">Led the team to win the Institute Cricket League Championship and represented the institute in the INTER IIT tournament.</p>
+            </div>
+            <div class="extra-item">
+                <h3 class="extra-title">Club Member, Epoch - ML and AI Club</h3>
+                <p class="extra-desc">Active member participating in machine learning and artificial intelligence events and discussions.</p>
+            </div>
+            <div class="extra-item">
+                <h3 class="extra-title">Scholastic Achievements</h3>
+                <p class="extra-desc">Secured 1st position in International Mathematics Olympiad (IMO) | AIR 1045 in JEE Advanced 2021 | AIR 1241 in JEE Mains 2021.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="container">
+        <div class="contact-box">
+            <h2 class="highlight">Get In Touch</h2>
+            <p>I’m currently looking for new opportunities. Whether you have a question or just want to say hi, my inbox is always open!</p>
+            <a href="mailto:davidmaloth03@gmail.com" class="btn btn-fill" style="font-size: 1rem; padding: 1rem 2rem;">Say Hello</a>
+        </div>
+    </section>
+
+    <footer>
+        <p>Designed & Built by David Maloth</p>
+        <div style="margin-top: 10px; font-size: 1.2rem;">
+            <a href="https://github.com/davidmaloth03-del" style="margin: 0 10px;"><i class="fab fa-github"></i></a>
+            <a href="https://linkedin.com/in/david-maloth-27603727a" style="margin: 0 10px;"><i class="fab fa-linkedin"></i></a>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile Menu Toggle
+        const menuBtn = document.querySelector('.menu-btn');
+        const navLinks = document.querySelector('.nav-links');
+        menuBtn.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+        });
+
+        // Theme Toggle
+        const themeToggle = document.getElementById('theme-toggle');
+        const body = document.body;
+        const icon = themeToggle.querySelector('i');
+
+        // Check for saved preference
+        const currentTheme = localStorage.getItem('theme');
+        if (currentTheme === 'light') {
+            body.classList.add('light-mode');
+            icon.classList.remove('fa-moon');
+            icon.classList.add('fa-sun');
+        }
+
+        themeToggle.addEventListener('click', () => {
+            body.classList.toggle('light-mode');
+            if (body.classList.contains('light-mode')) {
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+                localStorage.setItem('theme', 'light');
+            } else {
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+                localStorage.setItem('theme', 'dark');
+            }
+        });
+
+        // Scroll Animation Observer
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.observe-me').forEach((el) => observer.observe(el));
+    </script>
+</body>
+</html>
